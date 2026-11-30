@@ -1,50 +1,79 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+Version change: unratified scaffold -> 1.0.0 (initial adoption)
+Modified principles:
+- Principle slot 1 -> I. Strict Separation of Concerns
+- Principle slot 2 -> II. Zero Unhandled Exceptions
+- Principle slot 3 -> III. Offline-First Resilience
+- Principle slot 4 -> IV. Strict Input Validation
+- Principle slot 5 -> V. Testability
+Added principle: VI. Clean UI and Accessibility
+Added sections: Application Constraints; Quality Gates
+Removed sections: none
+Follow-up TODOs: confirm the original ratification date
+-->
+
+# NASA NEO Tracker Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Strict Separation of Concerns
+API fetching, JSON response parsing, date validation, and local caching MUST reside in
+UI-independent TypeScript modules. Parsing and validation logic MUST be pure, and network
+and storage side effects MUST be isolated at module boundaries. These modules MUST be
+unit-testable without rendering application components. This keeps business logic
+deterministic and independently verifiable.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Zero Unhandled Exceptions
+Network failures, timeouts, HTTP errors including NASA 429 rate limits, and malformed JSON
+MUST be caught and translated into clear, user-friendly UI states. Failure handling MUST
+not produce an unhandled exception or present a failed request as successful.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Offline-First Resilience
+The most recent successful API response MUST be persisted locally in `localStorage` and
+remain available across full application restarts. A failed request MUST NOT replace a
+previously cached successful response.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Strict Input Validation
+Date input MUST be programmatically validated, regardless of native date-picker behavior.
+Validation MUST require the exact `YYYY-MM-DD` format and verify that the value is a real
+calendar date; impossible dates such as `2026-02-31` MUST be rejected.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Testability
+Automated unit tests MUST cover core business logic, including parsing, date validation,
+empty results, error handling, and caching. The complete unit-test suite MUST be runnable
+with the single command `npm test`.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### VI. Clean UI and Accessibility
+The interface MUST be responsive and minimal, with a clear visual hierarchy that makes
+potentially hazardous asteroids easy to identify. Core content and status MUST remain
+understandable without color alone, and interactive controls MUST be keyboard-accessible
+and programmatically labeled.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+## Application Constraints
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- NASA API responses MUST be treated as external input and parsed before use or caching.
+- Cached data represents the last successful response; errors and empty results MUST be
+  presented distinctly from successful data.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## Quality Gates
+
+- Changes to parsing, validation, error/empty handling, or caching MUST include focused
+  unit tests for the affected behavior.
+- Changes to visible content or interactions MUST preserve the accessibility requirements
+  in this constitution.
+- The `npm test` command MUST pass before a change is considered ready for review.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution defines the non-negotiable engineering requirements for the NASA NEO
+Tracker. Every change MUST be reviewed for compliance with its principles and quality
+gates. A proposed exception or amendment MUST document its rationale and affected
+requirements, receive project-owner approval, and update this constitution before the
+exception is implemented. Amendments MUST update the version and amendment date using
+semantic versioning: MAJOR for backward-incompatible governance changes, MINOR for new
+principles or materially expanded requirements, and PATCH for non-semantic clarifications.
+Reviewers MUST request changes when a submission violates a requirement; unresolved
+violations MUST block acceptance.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE): confirm original adoption date | **Last Amended**: 2026-11-30
